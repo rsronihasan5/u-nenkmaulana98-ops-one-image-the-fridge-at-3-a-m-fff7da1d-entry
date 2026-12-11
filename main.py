@@ -222,9 +222,10 @@ def fridge_final(cv):
     cv.vgrad(0,0,1024,1024,C("050b14"),C("0c1a29"))
     cv.rrect(52,32,920,960,46,C("1d3247"))
     cv.rrect(82,60,860,904,34,C("2c4a63"))
-    cv.vgrad(82,60,860,904,C("3a5c7a"),C("1a3045"))
-    cv.rect(82,60,50,904,C("132636"),130); cv.rect(892,60,50,904,C("132636"),130)
-    cv.glow(512,190,440,C("ffd98a"),58,layers=72)
+    cv.vgrad(82,60,860,904,C("2c4a63"),C("101f30"))
+    cv.rect(82,60,50,904,C("0a1826"),170); cv.rect(892,60,50,904,C("0a1826"),170)
+    # tighter, warmer bulb glow: dark 3 a.m. corners, bright heart at the ball
+    cv.glow(512,178,330,C("ffd98a"),74,layers=72)
     # top shelf full, middle shelf in two segments (gap for tall cheese)
     for (sx,sw,sy) in [(102,820,352),(102,300,642),(618,304,642)]:
         cv.rect(sx,sy,sw,15,C("a8c9dc")); cv.rect(sx,sy+15,sw,9,C("5d7f99"))
@@ -237,17 +238,28 @@ def fridge_final(cv):
     for jx in (153,816):
         cv.arc(jx-13,300,9,0.1*math.pi,0.9*math.pi,4,INK)
         cv.arc(jx+13,300,9,0.1*math.pi,0.9*math.pi,4,INK)
+    # sleepy soda cans filling the dead middle of the top shelf
+    for (kx,kc) in [(352,C("2e8b9a")),(404,C("b85252")),(588,C("3f7f5f")),(640,C("c98a2e"))]:
+        cv.outline_rrect(kx,262,42,90,8,kc,5)
+        cv.rect(kx+3,262,36,10,C("cfdde6"))
+        cv.rect(kx+6,292,30,20,C("ffffff"),80)
+        cv.arc(kx+13,330,7,0.1*math.pi,0.9*math.pi,4,INK)
+        cv.arc(kx+29,330,7,0.1*math.pi,0.9*math.pi,4,INK)
+    # frost sparkles along the top shelf edge (cold fridge cue)
+    for fx in range(130,900,64):
+        cv.line(fx-6,346,fx+6,346,3,C("dff4ff"),190)
+        cv.line(fx,340,fx,352,3,C("dff4ff"),190)
     # crisper drawer strip at very bottom
     cv.rrect(118,902,788,48,14,C("23405a"))
     cv.rect(432,920,160,11,C("8fb4c9"))
-    # clock 3:00
-    cx,cy=862,150
-    cv.outline_ellipse(cx,cy,50,50,C("f4f7f9"),6)
+    # clock 3:00 (enlarged so the hour survives thumbnail size)
+    cx,cy=854,152
+    cv.outline_ellipse(cx,cy,60,60,C("f4f7f9"),7)
     for k in range(12):
         t=k*math.pi/6
-        cv.line(cx+38*math.sin(t),cy-38*math.cos(t),cx+44*math.sin(t),cy-44*math.cos(t),4,INK)
-    cv.line(cx,cy,cx,cy-32,7,INK); cv.line(cx,cy,cx+25,cy,9,INK)
-    cv.circle(cx,cy,6,C("c94f4f"))
+        cv.line(cx+45*math.sin(t),cy-45*math.cos(t),cx+53*math.sin(t),cy-53*math.cos(t),5,INK)
+    cv.line(cx,cy,cx,cy-40,9,INK); cv.line(cx,cy,cx+32,cy,11,INK)
+    cv.circle(cx,cy,7,C("c94f4f"))
     # door handle on the right frame
     cv.rrect(948,408,14,220,7,C("a8c9dc"))
     cv.rect(940,428,12,16,C("5d7f99")); cv.rect(940,592,12,16,C("5d7f99"))
@@ -283,10 +295,15 @@ def party_hat(cv,x,y,col,s=1.0,tilt=0):
 
 def scene_final(cv):
     fridge_final(cv)
-    # disco beams
-    cv.poly([(512,210),(196,880),(420,880)],C("ff6b9d"),34)
-    cv.poly([(512,210),(620,880),(848,880)],C("4ecdc4"),34)
-    cv.poly([(512,210),(420,880),(620,880)],C("ffe66d"),30)
+    cols_dot=[C("ff6b9d"),C("ffe66d"),C("4ecdc4"),C("ff9f45")]
+    # disco beams (stronger; centre beam spotlights the cheese focal point)
+    cv.poly([(512,226),(196,880),(420,880)],C("ff6b9d"),44)
+    cv.poly([(512,226),(620,880),(848,880)],C("4ecdc4"),44)
+    cv.poly([(512,226),(400,880),(640,880)],C("ffe66d"),52)
+    # disco light dots scattered on the back wall
+    for i,(dx,dy) in enumerate([(180,150),(268,96),(756,110),(700,210),(150,262),
+                                 (880,268),(330,190),(668,150),(230,470),(806,452)]):
+        cv.circle(dx,dy,9,cols_dot[i%4],120)
     # string lights sagging under top shelf
     cols=[C("ff6b9d"),C("ffe66d"),C("4ecdc4"),C("ff9f45")]
     for seg,(x0,x1) in enumerate([(120,512),(512,904)]):
@@ -310,13 +327,18 @@ def scene_final(cv):
             cv.poly([(lx0+(rx0-lx0)*t0,y0),(lx0+(rx0-lx0)*t1,y0),
                      (lx1+(rx1-lx1)*t1,y1),(lx1+(rx1-lx1)*t0,y1)],
                     C("e84393") if col_i%4<2 else C("2ec4b6"),105)
-    cv.ellipse(512,838,300,42,C("ffe9a8"),42)  # spotlight pool
+    cv.ellipse(512,838,320,46,C("ffe9a8"),64)  # spotlight pool
+    # cold vapour rolling off the shelves/floor (opened-door fridge cue)
+    for (vx,vy,vr) in [(210,884,120),(430,896,150),(700,890,140),(880,884,100),
+                       (300,668,90),(760,664,90)]:
+        cv.ellipse(vx,vy,vr,20,C("cfeaf5"),34)
+        cv.ellipse(vx-30,vy-12,vr*0.6,14,C("e8f7ff"),30)
     # confetti + notes
-    conf=[(176,470),(330,436),(668,452),(884,486),(250,700),(760,700),(420,300),(612,316),(150,600),(896,620)]
+    conf=[(176,470),(330,436),(668,452),(884,486),(250,700),(760,700),(420,222),(612,228),(150,600),(896,620)]
     for i,(x,y) in enumerate(conf):
         cv.line(x-11,y-7,x+11,y+7,7,cols[i%4])
     note(cv,300,300,0.95,C("ffe66d")); note(cv,700,286,0.85,C("ff6b9d")); note(cv,620,470,0.7,C("4ecdc4"))
-    disco_ball(cv,512,168,62)
+    disco_ball(cv,512,166,76)
     # ---- milk DJ (left, on middle shelf) ----
     cv.ellipse(238,652,120,16,C("000000"),80)
     arm(cv,196,512,128,428,C("f7fbff"),16)          # arm up
@@ -327,22 +349,12 @@ def scene_final(cv):
     cv.outline_rrect(300,506,34,58,12,C("e84393"),5)
     sweat(cv,338,470,0.9)
     # turntable + scratching arm over it
-    cv.outline_rrect(122,592,238,56,10,C("2b2d42"),6)
-    cv.ellipse(196,612,58,17,C("12121c")); cv.ellipse(196,612,20,6,C("e84393"))
+    cv.outline_rrect(122,592,238,56,10,C("3d4166"),6)
+    cv.ellipse(196,612,58,17,C("12121c")); cv.ellipse(196,612,24,8,C("e84393"))
     cv.arc(196,612,40,0.2,2.6,3,C("4a4e69"))
     cv.ellipse(312,612,36,12,C("12121c")); cv.ellipse(312,612,12,4,C("4ecdc4"))
     cv.line(348,596,322,614,6,C("cfdde6")); cv.circle(348,596,8,C("cfdde6"))
     arm(cv,310,578,262,610,C("f7fbff"),15)
-    # ---- pickle foreground right, drink in hand, frozen ----
-    cv.ellipse(738,876,74,18,C("000000"),80)
-    arm(cv,772,742,838,676,C("4c9a3f"),14)
-    leg(cv,720,838,700,874,C("4c9a3f"),13); leg(cv,758,838,782,872,C("4c9a3f"),13)
-    pickle(cv,738,762,0.8)
-    face(cv,738,726,0.6,look=(0,0),mouth="flat")
-    party_hat(cv,738,676,C("4ecdc4"),0.85,tilt=10)
-    arm(cv,706,790,722,818,C("4c9a3f"),14)
-    cv.outline_poly([(714,796),(760,796),(750,846),(724,846)],C("ff6b9d"),5)
-    cv.line(746,796,766,758,6,C("ffe66d")); cv.circle(730,814,6,C("ffffff"),180)
     # ---- carrot dancer (right floor) ----
     cv.ellipse(848,872,86,20,C("000000"),80)
     arm(cv,822,600,748,512,C("f57c1f"),16); arm(cv,876,600,946,520,C("f57c1f"),16)
@@ -351,17 +363,39 @@ def scene_final(cv):
     face(cv,848,580,0.8,look=(-2,0),mouth="wobble")
     party_hat(cv,848,512,C("ff6b9d"),0.8,tilt=-12)
     sweat(cv,922,548,0.85)
+    # ---- pickle FOREGROUND right (drawn after carrot so it no longer
+    # vanishes between cheese and carrot), bigger, brighter, drink in hand ----
+    cv.ellipse(734,880,82,19,C("000000"),90)
+    arm(cv,770,736,840,664,C("57b34a"),15)
+    leg(cv,714,842,692,878,C("57b34a"),14); leg(cv,756,842,784,876,C("57b34a"),14)
+    pickle(cv,734,756,0.98)
+    cv.ellipse(716,700,13,52,C("8fd97a"),110)  # rim highlight
+    face(cv,734,714,0.72,look=(0,0),mouth="flat")
+    party_hat(cv,734,656,C("4ecdc4"),1.0,tilt=10)
+    arm(cv,700,792,718,822,C("57b34a"),15)
+    cv.outline_poly([(708,798),(762,798),(750,854),(720,854)],C("ff6b9d"),5)
+    cv.line(746,798,770,754,7,C("ffe66d")); cv.circle(728,820,7,C("ffffff"),180)
     # ---- egg breakdancer (bottom left, oblivious grin) ----
     cv.ellipse(240,876,110,20,C("000000"),80)
+    # spin motion arcs so the X-limbs read as breakdancing, not a spider
+    cv.arc(242,772,138,math.pi*1.12,math.pi*1.62,8,C("ffe66d"))
+    cv.arc(242,772,152,math.pi*1.2,math.pi*1.55,6,C("ff6b9d"))
+    cv.arc(242,772,138,math.pi*1.42,math.pi*1.92,8,C("4ecdc4"))
     leg(cv,222,742,142,646,C("fff6e8"),15); leg(cv,268,742,356,660,C("fff6e8"),15)
     arm(cv,196,828,150,884,C("fff6e8"),14); arm(cv,288,828,338,882,C("fff6e8"),14)
     egg(cv,242,796,0.82)
     face(cv,242,806,0.68,look=(0,-2),mouth="grin",brows="cool")
+    # backwards cap: instant breakdancer read
+    cv.arc(242,752,48,math.pi*1.04,math.pi*1.96,19,C("e84393"))
+    cv.line(200,736,146,722,15,C("e84393"))
+    cv.circle(242,704,9,C("ffe66d"))
     # ---- BIG cheese center, caught mid-dance ----
     cv.ellipse(520,876,240,30,C("000000"),95)
     arm(cv,440,636,356,536,C("ffc93c"),20)
     arm(cv,636,600,726,470,C("ffc93c"),20)
     leg(cv,472,806,428,874,C("ffc93c"),19); leg(cv,584,806,634,872,C("ffc93c"),19)
+    # dark drop-shadow wedge offset behind cheese: pops the focal point
+    cv.poly([(344,814),(682,484),(682,814)],C("08141f"),150)
     pts=[(330,800),(668,470),(668,800)]
     cv.outline_poly(pts,C("ffc93c"),8)
     cv.line(668,470,668,800,30,C("f08c1e")); cv.line(668,470,668,800,7,INK)
@@ -378,8 +412,8 @@ def scene_final(cv):
     cv.line(480,578,512,550,7,C("9fd8e8")); cv.line(578,578,610,550,7,C("9fd8e8"))
     sweat(cv,402,596,1.15); sweat(cv,700,430,0.9)
     # edge shade (thin borders only)
-    for i in range(6):
-        a=16-i*2
+    for i in range(8):
+        a=30-i*3
         cv.rect(82,60+i*6,860,6,C("000000"),a); cv.rect(82,958-i*6,860,6,C("000000"),a)
         cv.rect(82+i*6,60,6,904,C("000000"),a); cv.rect(936-i*6,60,6,904,C("000000"),a)
 
